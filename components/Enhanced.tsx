@@ -36,26 +36,46 @@ export function themeClass(theme: ThemeName): string {
     }
 }
 
+// A quote line: optional spaces, ">", then a space (or nothing). ">>> " (multi-line quote)
+// and ">text" (not a quote in Discord) are left to Discord line by line.
+const QUOTE_LINE = /^ *>(?: |$)/;
+
 /**
  * Render a text block using Discord's markdown parser for inline formatting.
  * Handles {{MATH:...}} and {{FN:...}} placeholders via shared.tsx's renderInline().
  * Preserves bold, italic, code, spoilers, emoji, mentions, etc.
  */
 export function renderTextBlock(text: string, key: number): React.ReactNode {
-    return (
-        <span key={key} className="bm-text-block">
-            {text.split("\n").map((line, i, arr) => {
-                const subtext = parseSubtext(line);
-                if (subtext) return <Subtext key={i} text={subtext} />;
-                return (
-                    <span key={i}>
-                        {renderInline(line)}
-                        {i < arr.length - 1 && <br />}
-                    </span>
-                );
-            })}
-        </span>
-    );
+    const lines = text.split("\n");
+    const out: React.ReactNode[] = [];
+
+    for (let i = 0; i < lines.length; i++) {
+        // Consecutive quote lines ("> a", "> b") are ONE quote. Parsed line by line,
+        // each came out as its own quote box, and the <br> after a block showed as an
+        // empty line: they looked separated by blank lines. Parse the whole group at once.
+        if (QUOTE_LINE.test(lines[i])) {
+            let end = i;
+            while (end + 1 < lines.length && QUOTE_LINE.test(lines[end + 1])) end++;
+            out.push(<span key={i}>{renderInline(lines.slice(i, end + 1).join("\n"))}</span>);
+            i = end; // the quote is a block: no <br> after it
+            continue;
+        }
+
+        const subtext = parseSubtext(lines[i]);
+        if (subtext) {
+            out.push(<Subtext key={i} text={subtext} />);
+            continue;
+        }
+
+        out.push(
+            <span key={i}>
+                {renderInline(lines[i])}
+                {i < lines.length - 1 && <br />}
+            </span>
+        );
+    }
+
+    return <span key={key} className="bm-text-block">{out}</span>;
 }
 
 /**
