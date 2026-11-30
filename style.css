@@ -285,28 +285,37 @@
  * NESTED BLOCKQUOTES
  * ============================================================ */
 
+/* Same look as Discord's native quote: a 4px rounded bar, 12px of space between
+ * the bar and the text, no vertical padding. Nested quotes sit inside their
+ * parent, so each level is indented by the bar + gap of the one above.
+ * The bar is a pseudo-element (a rounded border would taper at the ends); its
+ * color comes from --bm-bq-color, set per level in Blockquote.tsx. */
 .bm-blockquote-wrapper {
-    margin: 6px 0;
+    margin: 0;
 }
 
 .bm-blockquote {
-    border-left: 3px solid var(--text-muted, #72767d);
-    padding: 2px 0 2px 12px;
-    margin: 2px 0;
+    position: relative;
+    border: none;
+    padding: 0 8px 0 16px;
+    margin: 0;
     color: var(--text-normal);
 }
 
-.bm-blockquote-content {
-    margin: 2px 0;
+.bm-blockquote::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    border-radius: 4px;
+    background: var(--bm-bq-color, var(--text-muted, #72767d));
 }
 
-/* Depth-based indentation and opacity */
-.bm-blockquote-depth-1 { border-left-width: 3px; }
-.bm-blockquote-depth-2 { border-left-width: 3px; margin-left: 0; }
-.bm-blockquote-depth-3 { border-left-width: 3px; margin-left: 0; }
-.bm-blockquote-depth-4 { border-left-width: 2px; margin-left: 0; }
-.bm-blockquote-depth-5 { border-left-width: 2px; margin-left: 0; }
-.bm-blockquote-depth-6 { border-left-width: 2px; margin-left: 0; }
+.bm-blockquote-content {
+    margin: 0;
+}
 
 /* Headings inside nested blockquotes: tighter spacing */
 .bm-blockquote .bm-heading {
@@ -646,7 +655,9 @@
 /* Blockquotes (border colors per level come from --bm-bq-1..6, see Blockquote.tsx) */
 .bm-themed .bm-blockquote {
     background: var(--bm-bq-bg);
-    border-radius: 0 6px 6px 0;
+    border-radius: 4px 6px 6px 4px;
+    padding-top: 2px;
+    padding-bottom: 2px;
 }
 
 /* Tables */

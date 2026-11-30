@@ -88,9 +88,7 @@ function QuoteNode({ node, level }: { node: BlockquoteNode; level: number; }) {
     return (
         <blockquote
             className={`bm-blockquote bm-blockquote-depth-${Math.min(level, 6)}`}
-            style={{
-                borderLeftColor: getDepthColor(level),
-            }}
+            style={{ "--bm-bq-color": getDepthColor(level) } as React.CSSProperties}
         >
             {node.lines.length > 0 && (
                 <div className="bm-blockquote-content">
