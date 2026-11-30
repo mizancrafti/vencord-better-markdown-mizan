@@ -14,7 +14,8 @@ import { React } from "@webpack/common";
 
 import { colorsToVars, type CustomColors, resolveColors, type ThemeName } from "../theme";
 import { Blockquote } from "./Blockquote";
-import { CodeBlock } from "./CodeBlock";
+import { CodeBlock, getMarkupClass } from "./CodeBlock";
+import { useNativeQuoteVars } from "./nativeQuoteStyle";
 import { FootnoteSection } from "./Footnote";
 import { Heading, Subtext } from "./Heading";
 import { Hr } from "./Hr";
@@ -41,6 +42,22 @@ export function themeClass(theme: ThemeName): string {
 const QUOTE_LINE = /^ *>(?: |$)/;
 
 /**
+ * A group of consecutive quote lines, drawn by Discord's own parser. Discord styles its
+ * quotes (text color, padding) inside its message markup, which the plugin's text is not
+ * part of: the markup class is added and the real values are copied from the original
+ * message (see nativeQuoteStyle.ts), so the quote looks like a native one.
+ */
+function QuoteGroup({ text }: { text: string; }) {
+    const ref = React.useRef<HTMLSpanElement>(null);
+    const native = useNativeQuoteVars(ref, text);
+    return (
+        <span ref={ref} className={`bm-quote-group ${getMarkupClass()}`.trim()} style={native as React.CSSProperties | undefined}>
+            {renderInline(text)}
+        </span>
+    );
+}
+
+/**
  * Render a text block using Discord's markdown parser for inline formatting.
  * Handles {{MATH:...}} and {{FN:...}} placeholders via shared.tsx's renderInline().
  * Preserves bold, italic, code, spoilers, emoji, mentions, etc.
@@ -58,7 +75,7 @@ export function renderTextBlock(text: string, key: number): React.ReactNode {
         if (QUOTE_LINE.test(lines[i])) {
             let end = i;
             while (end + 1 < lines.length && QUOTE_LINE.test(lines[end + 1])) end++;
-            out.push(<span key={i} className="bm-quote-group">{renderInline(lines.slice(i, end + 1).join("\n"))}</span>);
+            out.push(<QuoteGroup key={i} text={lines.slice(i, end + 1).join("\n")} />);
             i = end; // the quote is a block: no <br> after it
             continue;
         }

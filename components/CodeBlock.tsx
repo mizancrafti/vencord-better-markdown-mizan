@@ -20,7 +20,7 @@ let markupClass: string | null = null;
 
 // Fallback (e.g. the settings preview, where there's no original message to
 // copy from): Discord scopes its code block styles under its "markup" class.
-function getMarkupClass(): string {
+export function getMarkupClass(): string {
     if (markupClass !== null) return markupClass;
     try {
         markupClass = MarkupClasses?.markup ?? "";

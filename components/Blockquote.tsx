@@ -10,7 +10,9 @@ import { type BlockquoteNode, type BlockquoteData } from "../parser/blockquote";
 import { parseHeading, parseSubtext } from "../parser/heading";
 import { CodeBlock } from "./CodeBlock";
 import { Heading, Subtext } from "./Heading";
+import { useNativeQuoteVars } from "./nativeQuoteStyle";
 import { renderInline } from "./shared";
+import { useRef } from "@webpack/common";
 
 // Colors cycle through these for nested levels
 const DEPTH_COLORS = [
@@ -103,8 +105,12 @@ function QuoteNode({ node, level }: { node: BlockquoteNode; level: number; }) {
 }
 
 export function Blockquote({ data }: { data: BlockquoteData }) {
+    // Color, padding and bar of Discord's own quote, read from the original message
+    const ref = useRef<HTMLDivElement>(null);
+    const native = useNativeQuoteVars(ref, JSON.stringify(data.root.lines));
+
     return (
-        <div className="bm-blockquote-wrapper">
+        <div ref={ref} className="bm-blockquote-wrapper" style={native as React.CSSProperties | undefined}>
             {data.root.children.map((child, i) => (
                 <QuoteNode key={i} node={child} level={1} />
             ))}

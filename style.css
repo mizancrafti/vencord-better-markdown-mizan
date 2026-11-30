@@ -285,21 +285,25 @@
  * NESTED BLOCKQUOTES
  * ============================================================ */
 
-/* Same look as Discord's native quote: a 4px rounded bar, 12px of space between
- * the bar and the text, no vertical padding. Nested quotes sit inside their
- * parent, so each level is indented by the bar + gap of the one above.
- * The bar is a pseudo-element (a rounded border would taper at the ends); its
- * color comes from --bm-bq-color, set per level in Blockquote.tsx. */
+/* Same look as Discord's native quote: a rounded bar, a gap, no extra margins.
+ * Nested quotes sit inside their parent, so each level is indented by the bar +
+ * gap of the one above. The bar is a pseudo-element (a rounded border would taper
+ * at the ends); its color comes from --bm-bq-color, set per
+ * level in Blockquote.tsx. The --bm-q-* variables are the real values of Discord's
+ * own quote, read from the original message (nativeQuoteStyle.ts); the numbers
+ * here are the fallback when they can't be read. */
 .bm-blockquote-wrapper {
-    margin: 0;
+    margin: var(--bm-q-mt, 0) 0 var(--bm-q-mb, 0);
+    padding: var(--bm-q-cpt, 0) 0 var(--bm-q-cpb, 0);
 }
 
 .bm-blockquote {
     position: relative;
     border: none;
-    padding: 0 8px 0 16px;
+    padding: var(--bm-q-pt, 0) var(--bm-q-pr, 8px) var(--bm-q-pb, 0) calc(var(--bm-q-bar-w, 4px) + var(--bm-q-pl, 12px));
     margin: 0;
-    color: var(--text-normal);
+    color: var(--bm-q-color, var(--text-normal));
+    opacity: var(--bm-q-opacity, 1);
 }
 
 .bm-blockquote::before {
@@ -308,8 +312,8 @@
     top: 0;
     bottom: 0;
     left: 0;
-    width: 4px;
-    border-radius: 4px;
+    width: var(--bm-q-bar-w, 4px);
+    border-radius: var(--bm-q-bar-r, 4px);
     background: var(--bm-bq-color, var(--text-muted, #72767d));
 }
 
@@ -375,7 +379,14 @@
  * the line breaks as "\n" text, which only show with pre-wrap (Discord sets it
  * on its own message markup, not on the plugin's blocks). */
 .bm-quote-group {
+    display: block;
     white-space: pre-wrap;
+}
+
+/* Quote drawn by Discord's parser: the real color and padding of a native quote */
+.bm-quote-group blockquote {
+    color: var(--bm-q-color, inherit);
+    padding: var(--bm-q-pt, 0) var(--bm-q-pr, 8px) var(--bm-q-pb, 0) var(--bm-q-pl, 12px);
 }
 
 /* ============================================================

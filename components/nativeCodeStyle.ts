@@ -25,7 +25,7 @@ export interface NativeCodeStyle {
 }
 
 /** The original (hidden) message content that belongs to the message this element is in. */
-function findOriginalContent(el: HTMLElement): HTMLElement | null {
+export function findOriginalContent(el: HTMLElement): HTMLElement | null {
     const accessories = el.closest(`[id^="${ACCESSORIES_PREFIX}"]`);
     if (!accessories) return null;
     return document.getElementById("message-content-" + accessories.id.slice(ACCESSORIES_PREFIX.length));
