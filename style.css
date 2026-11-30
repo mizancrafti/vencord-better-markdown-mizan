@@ -114,8 +114,8 @@
 /* Headings are already bold, so **bold** inside them needs extra weight to be
  * seen (the stroke thickens the glyphs even if the font has no heavier weight) */
 .bm-heading strong {
-    font-weight: 900;
-    -webkit-text-stroke: 0.035em currentColor;
+    font-weight: 800;
+    -webkit-text-stroke: 0.015em currentColor;
 }
 
 .bm-heading-1 {
@@ -360,6 +360,13 @@
 
 .bm-text-block {
     /* Passthrough text blocks maintain Discord's default spacing */
+}
+
+/* A group of consecutive quote lines is parsed as one quote; the parser keeps
+ * the line breaks as "\n" text, which only show with pre-wrap (Discord sets it
+ * on its own message markup, not on the plugin's blocks). */
+.bm-quote-group {
+    white-space: pre-wrap;
 }
 
 /* ============================================================

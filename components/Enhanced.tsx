@@ -53,10 +53,12 @@ export function renderTextBlock(text: string, key: number): React.ReactNode {
         // Consecutive quote lines ("> a", "> b") are ONE quote. Parsed line by line,
         // each came out as its own quote box, and the <br> after a block showed as an
         // empty line: they looked separated by blank lines. Parse the whole group at once.
+        // The parser keeps the "\n" between the lines as text: .bm-quote-group gives it
+        // white-space: pre-wrap, otherwise the lines collapse into a single one.
         if (QUOTE_LINE.test(lines[i])) {
             let end = i;
             while (end + 1 < lines.length && QUOTE_LINE.test(lines[end + 1])) end++;
-            out.push(<span key={i}>{renderInline(lines.slice(i, end + 1).join("\n"))}</span>);
+            out.push(<span key={i} className="bm-quote-group">{renderInline(lines.slice(i, end + 1).join("\n"))}</span>);
             i = end; // the quote is a block: no <br> after it
             continue;
         }
