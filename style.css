@@ -304,6 +304,8 @@
     margin: 0;
     color: var(--bm-q-color, var(--text-normal));
     opacity: var(--bm-q-opacity, 1);
+    font-size: var(--bm-q-font, inherit);
+    line-height: var(--bm-q-line, inherit);
 }
 
 .bm-blockquote::before {
@@ -387,6 +389,8 @@
 .bm-quote-group blockquote {
     color: var(--bm-q-color, inherit);
     padding: var(--bm-q-pt, 0) var(--bm-q-pr, 8px) var(--bm-q-pb, 0) var(--bm-q-pl, 12px);
+    font-size: var(--bm-q-font, inherit);
+    line-height: var(--bm-q-line, inherit);
 }
 
 /* ============================================================

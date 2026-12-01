@@ -33,7 +33,10 @@ export function readNativeQuoteVars(el: HTMLElement): QuoteVars | null {
         "--bm-q-pr": cs.paddingRight,
         "--bm-q-pb": cs.paddingBottom,
         "--bm-q-pl": cs.paddingLeft,
+        "--bm-q-font": cs.fontSize,
     };
+    // "normal" can't be copied as a length; it just means the browser default
+    if (cs.lineHeight && cs.lineHeight !== "normal") vars["--bm-q-line"] = cs.lineHeight;
     if (cs.opacity && cs.opacity !== "1") vars["--bm-q-opacity"] = cs.opacity;
 
     // The box around the quote and the bar (Discord: container > divider + blockquote)
