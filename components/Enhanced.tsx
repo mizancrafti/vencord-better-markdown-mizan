@@ -10,7 +10,9 @@
 import type { ParsedBlock } from "../parser";
 import { parseSubtext } from "../parser/heading";
 import { settings } from "../settings";
-import { React } from "@webpack/common";
+import { getIntlMessage } from "@utils/discord";
+import { findCssClassesLazy } from "@webpack";
+import { EditMessageStore, React, Timestamp, useStateFromStores } from "@webpack/common";
 
 import { colorsToVars, type CustomColors, resolveColors, type ThemeName } from "../theme";
 import { Blockquote } from "./Blockquote";
@@ -25,6 +27,25 @@ import { makeParseState, ParseProvider } from "./ParseContext";
 import { renderInline } from "./shared";
 import { Table } from "./Table";
 import { TaskList } from "./TaskList";
+
+const MessageClasses = findCssClassesLazy("edited", "communicationDisabled", "isSystemMessage");
+
+/**
+ * The "(edited)" mark Discord adds at the end of an edited message. It lives inside the
+ * original content, which is hidden, so it is drawn again here the way Discord does it
+ * (same classes and same tooltip with the time of the edit).
+ */
+function EditedMark({ timestamp }: { timestamp: any; }) {
+    try {
+        return (
+            <Timestamp timestamp={timestamp} isEdited={true} isInline={false}>
+                <span className={MessageClasses.edited}>{" "}({getIntlMessage("MESSAGE_EDITED")})</span>
+            </Timestamp>
+        );
+    } catch {
+        return null;
+    }
+}
 
 export function themeClass(theme: ThemeName): string {
     switch (theme) {
@@ -149,6 +170,15 @@ export function EnhancedContent({ blocks, messageId, message }: { blocks: Parsed
     // (e.g. MessageLinkEmbeds), since the embedded one is nested inside.
     const safeId = messageId ? String(messageId).replace(/[^\w-]/g, "") : null;
 
+    // While the message is being edited, Discord swaps its content for the edit box. The
+    // plugin's rendering is a separate element and would stay on screen, so draw nothing:
+    // when the edit ends, the enhanced content comes back (with the new text).
+    const editing = useStateFromStores(
+        [EditMessageStore],
+        () => !!message && EditMessageStore.isEditing(message.channel_id, message.id)
+    );
+    if (editing) return null;
+
     return (
         <div
             className={`bm-enhanced-content ${themeClass(theme)}`.trim()}
@@ -159,6 +189,7 @@ export function EnhancedContent({ blocks, messageId, message }: { blocks: Parsed
             <ParseProvider value={parseState}>
                 {blocks.map((block, i) => renderBlock(block, i, theme, colors))}
             </ParseProvider>
+            {message?.editedTimestamp && <EditedMark timestamp={message.editedTimestamp} />}
         </div>
     );
 }

@@ -35,6 +35,7 @@ BetterMarkdown uses Vencord's `renderMessageAccessory` API to render enhanced co
 1. Checks raw message text for GFM/enhanced patterns (fast regex gate). Code blocks are ignored by the gate (a `# comment` or a `|` inside a ```` ```bash ```` block never triggers anything), except plain ```` ``` ```` blocks that contain a table
 2. If patterns found → parses into typed blocks, renders with React components
 3. Renders a per-message `<style>` rule next to the content: `#message-content-<id> { display: none }`. It is scoped by id on purpose: a generic "hide any `message-content-*` inside a message with enhanced content" rule also hid the text of messages that merely *contain* another rendered message (e.g. the MessageLinkEmbeds plugin)
+   - Editing and `(edited)`: while a message is being edited the plugin draws nothing (Discord swaps the content for its edit box, and the plugin's element would stay on screen above it); when the edit ends the enhanced content returns. The `(edited)` mark Discord puts inside the original content is drawn again at the end, with Discord's own classes and tooltip.
 4. Moves the enhanced block to the top of the accessories container (`order: -1`), so attachments, embeds and stickers stay *below* the text, like in the original message
 5. If no patterns → does nothing (only the detection pass runs)
 
