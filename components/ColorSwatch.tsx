@@ -4,18 +4,112 @@
  * Adds a small filled square after every hex color (#RRGGBB) found in the
  * text that Discord's parser returns. Works on the React tree: strings are
  * split around colors, other elements are cloned with their new children.
+ *
+ * Clicking the square opens a small popup above it with a big sample of the
+ * color and its values (HEX and RGB). Clicking a value copies it.
  */
 
-import { React } from "@webpack/common";
+import { copyWithToast } from "@utils/discord";
+import { React, ReactDOM } from "@webpack/common";
+
 import { HEX_COLOR_SOURCE, isValidHexColor } from "../parser/colors";
+import { formatHex, formatRgb, parseHexColor } from "../parser/colorValues";
+
+const POPUP_WIDTH = 180;
+const MARGIN = 8;
+
+function ColorPopup({ color, anchor, swatch, onClose }: { color: string; anchor: DOMRect; swatch: React.RefObject<HTMLElement>; onClose: () => void; }) {
+    const parsed = parseHexColor(color);
+    const ref = React.useRef<HTMLDivElement>(null);
+
+    React.useEffect(() => {
+        const onDown = (e: MouseEvent) => {
+            const target = e.target as Node;
+            // A click on the swatch itself is handled by the swatch (it toggles the popup)
+            if (ref.current && !ref.current.contains(target) && !swatch.current?.contains(target)) onClose();
+        };
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+        document.addEventListener("mousedown", onDown, true);
+        document.addEventListener("keydown", onKey, true);
+        // The popup is fixed to the screen: close it if the chat moves under it
+        window.addEventListener("scroll", onClose, true);
+        window.addEventListener("resize", onClose);
+        return () => {
+            document.removeEventListener("mousedown", onDown, true);
+            document.removeEventListener("keydown", onKey, true);
+            window.removeEventListener("scroll", onClose, true);
+            window.removeEventListener("resize", onClose);
+        };
+    }, [onClose, swatch]);
+
+    if (!parsed) return null;
+
+    // Centered above the swatch, kept inside the window; below it if there is no room
+    const left = Math.min(
+        Math.max(MARGIN, anchor.left + anchor.width / 2 - POPUP_WIDTH / 2),
+        window.innerWidth - POPUP_WIDTH - MARGIN
+    );
+    const above = anchor.top > 150;
+    const style: React.CSSProperties = above
+        ? { left, bottom: window.innerHeight - anchor.top + MARGIN }
+        : { left, top: anchor.bottom + MARGIN };
+
+    const rows: [string, string][] = [
+        ["HEX", formatHex(parsed)],
+        ["RGB", formatRgb(parsed)]
+    ];
+
+    return ReactDOM.createPortal(
+        <div ref={ref} className="bm-color-popup" style={{ ...style, width: POPUP_WIDTH }} role="dialog">
+            <div className="bm-color-popup-sample">
+                <div style={{ backgroundColor: color }} />
+            </div>
+            {rows.map(([label, value]) => (
+                <button
+                    key={label}
+                    type="button"
+                    className="bm-color-popup-row"
+                    title="Copy"
+                    onClick={() => copyWithToast(value)}
+                >
+                    <span>{label}</span>
+                    <code>{value}</code>
+                </button>
+            ))}
+        </div>,
+        document.body
+    );
+}
 
 export function ColorSwatch({ color }: { color: string; }) {
+    const [anchor, setAnchor] = React.useState<DOMRect | null>(null);
+    const close = React.useCallback(() => setAnchor(null), []);
+    const swatchRef = React.useRef<HTMLSpanElement>(null);
+
+    const toggle = (el: HTMLElement) => setAnchor(prev => (prev ? null : el.getBoundingClientRect()));
+
     return (
-        <span
-            className="bm-color-swatch"
-            style={{ backgroundColor: color }}
-            title={color}
-        />
+        <>
+            <span
+                ref={swatchRef}
+                className="bm-color-swatch"
+                style={{ backgroundColor: color }}
+                title={color}
+                role="button"
+                tabIndex={0}
+                onClick={e => {
+                    e.stopPropagation();
+                    toggle(e.currentTarget as HTMLElement);
+                }}
+                onKeyDown={e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggle(e.currentTarget as HTMLElement);
+                    }
+                }}
+            />
+            {anchor && <ColorPopup color={color} anchor={anchor} swatch={swatchRef} onClose={close} />}
+        </>
     );
 }
 

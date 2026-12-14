@@ -16,7 +16,7 @@ A [Vencord](https://vencord.dev/) userplugin that enhances Discord's markdown re
 | **KaTeX Math** | `$E=mc^2$`, `$$...$$` | LaTeX math rendering via CDN |
 | **Subtext** | `-# small text` | Discord's small, muted text — also inside nested blockquotes and enhanced messages |
 | **Code blocks** | `` ```bash `` | Rendered by Discord's own renderer (highlighting, same look) and Discord's own copy button |
-| **Color swatches** | `#F7F6F3` | A small filled square next to every hex color (`#RGB`, `#RRGGBB`, `#RRGGBBAA`) |
+| **Color swatches** | `#F7F6F3` | A small filled square next to every hex color (`#RGB`, `#RRGGBB`, `#RRGGBBAA`); click it for HEX/RGB values |
 | **Mentions and links** | `<@&role>`, `[text](url)` | Role, user and channel mentions resolve, and masked links render, inside every enhanced block (text, headings, tables, tasks, quotes...) |
 
 ## Screenshots
@@ -247,7 +247,9 @@ This claim needs a source[^1].
 Palette: #F7F6F3 background, #173F66 titles, #4A91C8 lines
 ```
 
-Each hex color gets a small square filled with that color. Colors inside code blocks and links are left alone. 3-digit values need at least one letter (`#fff` yes, `#123` no) so issue numbers aren't treated as colors.
+Each hex color gets a small square filled with that color. Colors inside code blocks and links are left alone. Values made only of digits count too (`#000`, `#123`), so an issue number like `#123` also gets a square.
+
+**Click the square** to open a small popup above it with a big sample of the color (over a checkerboard, so transparency is visible) and its values: `HEX` and `RGB` (`rgba()` when the color has an alpha channel). Clicking a value copies it. The popup closes by clicking outside, with Escape or when the chat scrolls. The conversion code is in `parser/colorValues.ts`, covered by `tests/colors.test.ts` (`npx tsx --test tests/colors.test.ts`).
 
 ## Technical Notes
 

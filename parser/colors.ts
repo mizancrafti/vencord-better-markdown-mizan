@@ -5,15 +5,16 @@
  *  - not preceded by a word character, "&", "/" or "#" (HTML entities,
  *    URL fragments, "##")
  *  - not followed by a word character (so #F7F6F3a isn't a color)
- *  - 3-digit values must contain at least one letter a-f, so issue numbers
- *    like "#123" aren't treated as colors
+ *
+ * Values made only of digits (#000, #123, #123456) are colors too. The side
+ * effect: an issue number like "#123" also gets a swatch.
  */
 
 export const HEX_COLOR_SOURCE =
     "(?<![\\w&/#])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?!\\w)";
 
-export function isValidHexColor(value: string): boolean {
-    if (value.length === 4) return /[a-fA-F]/.test(value);
+/** Extra filter for matches of HEX_COLOR_SOURCE (every match is valid for now). */
+export function isValidHexColor(_value: string): boolean {
     return true;
 }
 
