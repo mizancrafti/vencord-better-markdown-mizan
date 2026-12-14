@@ -249,7 +249,7 @@ Palette: #F7F6F3 background, #173F66 titles, #4A91C8 lines
 
 Each hex color gets a small square filled with that color. Colors inside code blocks and links are left alone. Values made only of digits count too (`#000`, `#123`), so an issue number like `#123` also gets a square.
 
-**Click the square** to open a small popup above it with a big sample of the color (over a checkerboard, so transparency is visible) and its values: `HEX` and `RGB` (`rgba()` when the color has an alpha channel). Clicking a value copies it. The popup closes by clicking outside, with Escape or when the chat scrolls. The conversion code is in `parser/colorValues.ts`, covered by `tests/colors.test.ts` (`npx tsx --test tests/colors.test.ts`).
+**Click the square** to open a small popup above it with a big sample of the color (over a checkerboard, so transparency is visible) and its values: `HEX` and `RGB` (`rgba()` when the color has an alpha channel). Clicking a value copies it. The popup follows the theme of its message (GitHub and Light are light, Neutron uses its background color, and the Custom theme has a *Color swatch → Popup background* color in the editor; keep it opaque, the popup floats over the chat). It closes by clicking outside, with Escape or when the chat scrolls. The conversion code is in `parser/colorValues.ts`, covered by `tests/` (`npx tsx --test tests/*.test.ts`).
 
 ## Technical Notes
 

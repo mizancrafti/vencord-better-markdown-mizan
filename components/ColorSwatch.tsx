@@ -15,7 +15,7 @@ import { React, ReactDOM } from "@webpack/common";
 import { HEX_COLOR_SOURCE, isValidHexColor } from "../parser/colors";
 import { formatHex, formatRgb, parseHexColor } from "../parser/colorValues";
 
-const POPUP_WIDTH = 180;
+const POPUP_WIDTH = 252;
 const MARGIN = 8;
 
 function ColorPopup({ color, anchor, swatch, onClose }: { color: string; anchor: DOMRect; swatch: React.RefObject<HTMLElement>; onClose: () => void; }) {
@@ -54,13 +54,32 @@ function ColorPopup({ color, anchor, swatch, onClose }: { color: string; anchor:
         ? { left, bottom: window.innerHeight - anchor.top + MARGIN }
         : { left, top: anchor.bottom + MARGIN };
 
+    // The popup lives in <body>, outside the message: copy the theme of the message
+    // (its classes and the inline colors of the Custom theme) so it follows it
+    const host = swatch.current?.closest(".bm-enhanced-content") as HTMLElement | null;
+    const themeClass = host
+        ? [...host.classList].filter(c => c === "bm-themed" || c.startsWith("bm-theme-")).join(" ")
+        : "";
+    const themeVars: Record<string, string> = {};
+    if (host) {
+        for (let i = 0; i < host.style.length; i++) {
+            const name = host.style[i];
+            if (name.startsWith("--")) themeVars[name] = host.style.getPropertyValue(name);
+        }
+    }
+
     const rows: [string, string][] = [
         ["HEX", formatHex(parsed)],
         ["RGB", formatRgb(parsed)]
     ];
 
     return ReactDOM.createPortal(
-        <div ref={ref} className="bm-color-popup" style={{ ...style, width: POPUP_WIDTH }} role="dialog">
+        <div
+            ref={ref}
+            className={`bm-color-popup ${themeClass}`.trim()}
+            style={{ ...themeVars, ...style, width: POPUP_WIDTH } as React.CSSProperties}
+            role="dialog"
+        >
             <div className="bm-color-popup-sample">
                 <div style={{ backgroundColor: color }} />
             </div>

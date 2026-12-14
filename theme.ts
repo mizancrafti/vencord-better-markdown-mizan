@@ -56,6 +56,9 @@ export const COLOR_FIELDS: ColorField[] = [
 
     f("Footnotes", "footnoteLink", "Links", "--bm-footnote", "#5865f2"),
 
+    // Opaque on purpose: the popup is drawn over the chat
+    f("Color swatch", "popupBg", "Popup background", "--bm-popup-bg", "#111214"),
+
 
     // Mermaid defaults are the values of Mermaid's own built-in dark theme
     f("Mermaid diagrams", "mermaidBg", "Background", "--bm-mermaid-bg", "#2b2d31"),

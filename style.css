@@ -606,7 +606,7 @@
     box-sizing: border-box;
     padding: 8px;
     border-radius: 8px;
-    background: var(--background-floating, var(--background-base-lowest, #111214));
+    background: var(--bm-popup-bg, var(--background-floating, var(--background-base-lowest, #111214)));
     border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
     color: var(--text-normal, #dbdee1);
@@ -630,10 +630,9 @@
 }
 
 .bm-color-popup-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
     width: 100%;
     padding: 4px 6px;
     border: none;
@@ -659,6 +658,36 @@
     font-family: var(--font-code, monospace);
     background: none;
     padding: 0;
+    white-space: nowrap;
+}
+
+/* The popup follows the theme of its message (it copies its theme classes) */
+.bm-color-popup.bm-theme-github {
+    background: #ffffff;
+    color: #24292f;
+    border-color: #d0d7de;
+    box-shadow: 0 8px 16px rgba(31, 35, 40, 0.2);
+}
+
+.bm-color-popup.bm-theme-github .bm-color-popup-row span {
+    color: #57606a;
+}
+
+.bm-color-popup.bm-theme-github .bm-color-popup-row:hover {
+    background: #f6f8fa;
+}
+
+.bm-color-popup.bm-theme-github .bm-color-popup-sample {
+    border-color: rgba(31, 35, 40, 0.2);
+}
+
+.bm-color-popup.bm-theme-neutron {
+    --bm-popup-bg: var(--backgroundColor, #01112A);
+    border-color: var(--bm-accent-2);
+}
+
+.bm-color-popup.bm-themed .bm-color-popup-row span {
+    color: var(--bm-accent, var(--text-muted, #949ba4));
 }
 
 /* ============================================================
