@@ -319,6 +319,11 @@
     background: var(--bm-bq-color, var(--text-muted, #72767d));
 }
 
+/* Hidden native quote used only to read its style (when the message has none of its own) */
+.bm-quote-probe {
+    display: none;
+}
+
 .bm-blockquote-content {
     margin: 0;
 }

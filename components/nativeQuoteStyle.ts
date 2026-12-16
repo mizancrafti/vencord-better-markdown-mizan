@@ -12,6 +12,7 @@
 import { useEffect, useState } from "@webpack/common";
 
 import { findOriginalContent } from "./nativeCodeStyle";
+import { pickNativeBlockquote } from "./quoteSource";
 
 export type QuoteVars = Record<string, string>;
 
@@ -22,7 +23,7 @@ const px = (v: string) => {
 
 export function readNativeQuoteVars(el: HTMLElement): QuoteVars | null {
     const original = findOriginalContent(el);
-    const bq = original?.querySelector("blockquote") as HTMLElement | null;
+    const bq = pickNativeBlockquote(original, el);
     if (!bq) return null;
 
     // Computed (not used) values are available even while display: none
@@ -41,7 +42,7 @@ export function readNativeQuoteVars(el: HTMLElement): QuoteVars | null {
 
     // The box around the quote and the bar (Discord: container > divider + blockquote)
     const box = bq.parentElement;
-    if (box && box !== original) {
+    if (box && box !== original && box !== el) {
         const bs = getComputedStyle(box);
         vars["--bm-q-cpt"] = bs.paddingTop;
         vars["--bm-q-cpb"] = bs.paddingBottom;

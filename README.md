@@ -11,7 +11,7 @@ A [Vencord](https://vencord.dev/) userplugin that enhances Discord's markdown re
 | **Headings** | `# H1` – `###### H6` | Discord natively renders only `#`–`###`; the plugin adds `####`–`######` and a consistent look for all six levels. Also work inside nested blockquotes |
 | **Horizontal Rules** | `---`, `***`, `___` | Styled divider lines |
 | **Footnotes** | `[^1]` + `[^1]: text` | Superscript references with click-to-scroll definitions |
-| **Nested Blockquotes** | `> > > text` | Same look as Discord's native quote (text color, padding and bar are read from the original message, like the code blocks), with one bar color per level (gray → blurple → green → yellow → red → light blurple); each nested level sits inside its parent. Headings, `-#` subtext and code blocks work inside them |
+| **Nested Blockquotes** | `> > > text` | Same look as Discord's native quote (text color, padding and bar are read from the original message, like the code blocks; when the message has no native quote of its own, e.g. it only has `>> text`, they are read from a hidden `> x` that the plugin renders with Discord's parser), with one bar color per level (gray → blurple → green → yellow → red → light blurple); each nested level sits inside its parent. Headings, `-#` subtext and code blocks work inside them |
 | **Mermaid Diagrams** | `` ```mermaid `` | Flowcharts, sequence diagrams, etc. via CDN |
 | **KaTeX Math** | `$E=mc^2$`, `$$...$$` | LaTeX math rendering via CDN |
 | **Subtext** | `-# small text` | Discord's small, muted text — also inside nested blockquotes and enhanced messages |

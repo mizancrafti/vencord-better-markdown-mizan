@@ -8,9 +8,10 @@
 
 import { type BlockquoteNode, type BlockquoteData } from "../parser/blockquote";
 import { parseHeading, parseSubtext } from "../parser/heading";
-import { CodeBlock } from "./CodeBlock";
+import { CodeBlock, getMarkupClass } from "./CodeBlock";
 import { Heading, Subtext } from "./Heading";
 import { useNativeQuoteVars } from "./nativeQuoteStyle";
+import { QUOTE_PROBE_CLASS } from "./quoteSource";
 import { renderInline } from "./shared";
 import { useRef } from "@webpack/common";
 
@@ -105,12 +106,16 @@ function QuoteNode({ node, level }: { node: BlockquoteNode; level: number; }) {
 }
 
 export function Blockquote({ data }: { data: BlockquoteData }) {
-    // Color, padding and bar of Discord's own quote, read from the original message
+    // Color, padding and bar of Discord's own quote, read from the original message (or the probe)
     const ref = useRef<HTMLDivElement>(null);
     const native = useNativeQuoteVars(ref, JSON.stringify(data.root.lines));
 
     return (
         <div ref={ref} className="bm-blockquote-wrapper" style={native as React.CSSProperties | undefined}>
+            {/* Hidden native quote, so there is always one to copy the style from (see quoteSource.ts) */}
+            <span className={`${QUOTE_PROBE_CLASS} ${getMarkupClass()}`.trim()} aria-hidden="true">
+                {renderInline("> x")}
+            </span>
             {data.root.children.map((child, i) => (
                 <QuoteNode key={i} node={child} level={1} />
             ))}
